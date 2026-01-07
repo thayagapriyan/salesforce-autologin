@@ -1,0 +1,24 @@
+{
+  "name": "salesforce-autologin",
+  "version": "1.0.0",
+  "description": "Automatically logs into Salesforce Developer Edition org monthly to keep it active",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "login-now": "node src/index.js --run-now"
+  },
+  "keywords": [
+    "salesforce",
+    "automation",
+    "login",
+    "developer-edition"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "node-cron": "^3.0.3",
+    "nodemailer": "^7.0.12",
+    "puppeteer": "^24.0.0"
+  }
+}

@@ -1,0 +1,67 @@
+name: Salesforce Auto-Login
+
+on:
+  # Run on the 1st of every month at 9:00 AM UTC
+  schedule:
+    - cron: '0 9 1 * *'
+  
+  # Allow manual trigger from GitHub Actions UI
+  workflow_dispatch:
+
+jobs:
+  login:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Salesforce Login
+        env:
+          # Salesforce Credentials (from GitHub Secrets)
+          SF_USERNAME: ${{ secrets.SF_USERNAME }}
+          SF_PASSWORD: ${{ secrets.SF_PASSWORD }}
+          SF_LOGIN_URL: ${{ secrets.SF_LOGIN_URL }}
+          
+          # Email SMTP Configuration (from GitHub Secrets)
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_SECURE: ${{ secrets.SMTP_SECURE }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          
+          # Notification Settings (from GitHub Secrets)
+          NOTIFY_EMAIL: ${{ secrets.NOTIFY_EMAIL }}
+          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+          
+          # Application Settings
+          HEADLESS: 'true'
+          SCREENSHOT_ON_SUCCESS: 'true'
+        run: npm run login-now
+
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: login-screenshots
+          path: screenshots/
+          retention-days: 30
+          if-no-files-found: ignore
+
+      - name: Upload logs
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: login-logs
+          path: logs/
+          retention-days: 30
+          if-no-files-found: ignore
